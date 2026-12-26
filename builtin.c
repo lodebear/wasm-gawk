@@ -3409,6 +3409,9 @@ gawk_system(const char *command)
 {
 #if defined(VMS) || defined(__MINGW32__)
 	return system(command);
+#elif defined(__wasi__)	/* a guest cannot start a command */
+	fatal(_("cannot start a child process in this sandbox: %s"), command);
+	return -1;	/* silence compiler warnings */
 #else /* ! (defined(VMS) || defined(__MINGW32__)) */
 	pid_t childpid;
 	int status;
