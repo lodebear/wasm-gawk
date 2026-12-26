@@ -1,0 +1,15 @@
+# Answers for configure tests. The first two have to run a program, which a cross
+# build cannot do. The other values select a variant of gawk.
+
+# gawk tests printf() with "%F" and "%a", and assumes the worst when it cannot
+# run the test. There is no cache variable for the results. Both tests pass
+# when they run with the shared sysroot under wasmtime.
+CPPFLAGS="$CPPFLAGS -DPRINTF_HAS_F_FORMAT=1 -DPRINTF_HAS_A_FORMAT=1"
+
+# Use the strftime() that comes with gawk. The libc function returns an empty
+# text for the GNU letters %k, %l and %P and for the flags ^ and #.
+ac_cv_func_strftime=no
+
+# Leave out the /inet special files: a text tool needs no network access.
+ac_cv_func_connect=no
+ac_cv_lib_socket_connect=no
