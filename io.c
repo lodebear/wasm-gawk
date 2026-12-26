@@ -1836,6 +1836,9 @@ devopen_simple(const char *name, const char *mode, bool try_real_open)
 			cp += 3;
 			openfd = (int) strtoul(cp, & ptr, 10);
 			if (openfd <= INVALID_HANDLE || ptr == cp
+#ifdef __wasi__	/* only the host has the other descriptors: open the file */
+			    || openfd > fileno(stderr)
+#endif
 			    || fstat(openfd, & sbuf) < 0)
 				openfd = INVALID_HANDLE;
 		}
