@@ -837,6 +837,15 @@ redirect_string(const char *str, size_t explen, bool not_string,
 		fatal(_("expression for `%s' redirection has null string value"),
 			what);
 
+#ifdef __wasi__	/* a guest cannot start the command of a pipe or a co-process */
+	if (redirtype == redirect_twoway && strncmp(str, "/inet", 5) == 0)
+		fatal(_("TCP/IP communications are not supported"));
+	if (redirtype == redirect_pipe || redirtype == redirect_pipein
+	    || redirtype == redirect_twoway)
+		fatal(_("cannot start a child process in this sandbox: %.*s"),
+				(int) explen, str);
+#endif
+
 	if (do_lint && (strncmp(str, "0", explen) == 0
 			|| strncmp(str, "1", explen) == 0))
 		lintwarn(_("filename `%.*s' for `%s' redirection may be result of logical expression"),
@@ -1827,6 +1836,9 @@ devopen_simple(const char *name, const char *mode, bool try_real_open)
 			cp += 3;
 			openfd = (int) strtoul(cp, & ptr, 10);
 			if (openfd <= INVALID_HANDLE || ptr == cp
+#ifdef __wasi__	/* only the host has the other descriptors: open the file */
+			    || openfd > fileno(stderr)
+#endif
 			    || fstat(openfd, & sbuf) < 0)
 				openfd = INVALID_HANDLE;
 		}
